@@ -23,7 +23,8 @@ resposta em JSON.
 ```bash
 curl -X POST https://sensive18.caiomultiversando.com.br/v1/imagem/moderar \
   -H "Authorization: Bearer s18_live_SUA_CHAVE" \
-  -F "file=@foto.jpg"
+  -H "Content-Type: application/json" \
+  -d '{"base64": "iVBORw0KGgoAAAANSUhEUg..."}' 
 ```
 
 Resposta:
@@ -95,25 +96,28 @@ curl https://sensive18.caiomultiversando.com.br/v1/uso \
 
 ## Formas de enviar mídia
 
-Nas rotas de imagem, você pode enviar de três jeitos:
-
-1. **Arquivo** — `multipart/form-data`, campo `file`.
-2. **URL pública** — JSON com o campo `url`.
-3. **Base64** — JSON com o campo `base64` (aceita com ou sem o prefixo
-   `data:image/jpeg;base64,`).
+Nas rotas de imagem, o jeito principal é **Base64**: JSON com o campo
+`base64` (aceita com ou sem o prefixo `data:image/jpeg;base64,`).
+Alternativas: arquivo em `multipart/form-data` no campo `file`, ou URL
+pública no campo `url`.
 
 ```bash
-# Por URL
+# Principal: Base64
+curl -X POST https://sensive18.caiomultiversando.com.br/v1/imagem/moderar \
+  -H "Authorization: Bearer s18_live_SUA_CHAVE" \
+  -H "Content-Type: application/json" \
+  -d '{"base64": "iVBORw0KGgoAAAANSUhEUg..."}'
+
+# Alternativa: URL pública
 curl -X POST https://sensive18.caiomultiversando.com.br/v1/imagem/moderar \
   -H "Authorization: Bearer s18_live_SUA_CHAVE" \
   -H "Content-Type: application/json" \
   -d '{"url": "https://exemplo.com/foto.jpg"}'
 
-# Por Base64
+# Alternativa: arquivo
 curl -X POST https://sensive18.caiomultiversando.com.br/v1/imagem/moderar \
   -H "Authorization: Bearer s18_live_SUA_CHAVE" \
-  -H "Content-Type: application/json" \
-  -d '{"base64": "iVBORw0KGgoAAAANSUhEUg..."}'
+  -F "file=@foto.jpg"
 ```
 
 Nas rotas de vídeo, envie arquivo (`file`) ou URL pública (`url`).
@@ -279,15 +283,17 @@ foto atual e o template.
 const fs = require('node:fs');
 
 async function moderarImagem(caminho) {
-  const form = new FormData();
-  form.append('file', new Blob([fs.readFileSync(caminho)]), 'foto.jpg');
+  const base64 = fs.readFileSync(caminho).toString('base64');
 
   const resposta = await fetch(
     'https://sensive18.caiomultiversando.com.br/v1/imagem/moderar',
     {
       method: 'POST',
-      headers: { Authorization: 'Bearer s18_live_SUA_CHAVE' },
-      body: form
+      headers: {
+        Authorization: 'Bearer s18_live_SUA_CHAVE',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ base64 })
     }
   );
 
