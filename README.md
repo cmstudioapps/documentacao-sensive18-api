@@ -64,7 +64,6 @@ Você compra um pacote de requests e cada função consome uma quantidade:
 | Moderação de imagem | 1 request |
 | Moderação de texto | 1 request |
 | OCR + texto | 2 requests |
-| Classificação da imagem | 2 requests |
 | Estimativa de idade | 2 requests |
 | Cadastro facial | 3 requests |
 | Comparação facial | 3 requests |
@@ -190,20 +189,6 @@ Transcreve o áudio e modera a transcrição.
 
 ```json
 { "isSafe": true, "badWordsFound": [], "transcription": "texto transcrito" }
-```
-
-### Classificação da imagem — `POST /v1/imagem/classificar` (`/v1/images/classify`)
-
-Classifica a natureza da imagem: foto real, desenho, anime, arte digital,
-render 3D ou gerada por IA.
-
-| Parâmetro | Tipo | Descrição |
-| --- | --- | --- |
-| `file` / `url` / `base64` | arquivo / texto | A imagem a analisar. |
-| `confiancaMinima` | número 0–1 | Confiança mínima para considerar a classificação suficiente. |
-
-```json
-{ "success": true, "imageType": "realPhoto", "confiancaSuficiente": true }
 ```
 
 ### Estimativa de idade — `POST /v1/rosto/idade` (`/v1/faces/age`)
